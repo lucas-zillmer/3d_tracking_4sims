@@ -1,0 +1,67 @@
+# 3d_tracking_4sims
+
+Headtracker para simuladores de corrida. Usa uma webcam comum, ou o celular como
+webcam, e move a câmera do jogo quando você vira, levanta ou inclina a cabeça.
+
+Fala direto com os jogos que têm suporte a TrackIR, sem precisar do OpenTrack.
+
+## Instalar
+
+Windows com Python 3.10 ou mais novo, 64 bits:
+
+```
+pip install -r requirements.txt
+```
+
+## Usar
+
+1. Feche o OpenTrack, se estiver aberto. Os dois escrevem no mesmo lugar.
+2. Rode `python head_tracking_pose.py` e olhe para a tela por um segundo, até centralizar.
+3. Abra o jogo. A janela mostra "Jogo conectado" quando ele encontra o headtracker.
+
+O headtracker precisa estar aberto antes do jogo.
+
+| Tecla | O que faz |
+|---|---|
+| Scroll Lock | Centraliza, mesmo com o jogo em foco |
+| C | Centraliza, com a janela do headtracker em foco |
+| N | Passa para a próxima câmera e guarda a escolha |
+| Q | Sai |
+
+## Ajustar
+
+Tudo fica no `config.ini`, com a explicação de cada item. Os casos mais comuns:
+
+| O que acontece | O que mudar |
+|---|---|
+| A câmera do jogo treme | Aumente `suavizacao` |
+| A câmera parece lenta | Diminua `suavizacao` |
+| A visão vira pouco ou demais | Mude `yaw`, `pitch` ou `roll` |
+| Vira para o lado errado | Troque o sinal de `yaw` e `roll`. Acontece quando o aplicativo da câmera espelha a imagem |
+
+Luz de frente para o rosto ajuda bastante: no escuro a webcam captura menos
+quadros por segundo.
+
+## Usar com o OpenTrack
+
+No `config.ini`, coloque `modo = udp`. No OpenTrack, escolha a entrada
+"UDP over network" na porta 4242. Para enviar a outro PC da rede, coloque o
+endereço dele em `udp_ip`.
+
+## Arquivos
+
+| Arquivo | Função |
+|---|---|
+| `head_tracking_pose.py` | Programa principal: câmera, janela e teclas |
+| `face.py` | Encontra o rosto e calcula a pose da cabeça |
+| `filters.py` | Suavização, ganho e perda do rosto |
+| `outputs.py` | Saída para o jogo ou para o OpenTrack |
+| `bin/NPClient64.dll` | Biblioteca que o jogo carrega para ler a pose |
+
+## Créditos
+
+- `bin/NPClient64.dll` vem do [OpenTrack](https://github.com/opentrack/opentrack) e do
+  [linuxtrack](https://github.com/uglyDwarf/linuxtrack), sob licença MIT. Detalhes em `bin/LICENSE-NPClient.txt`.
+- Detecção de rosto e modelo de rosto médio: [MediaPipe](https://github.com/google-ai-edge/mediapipe), Apache 2.0.
+
+TrackIR é marca da NaturalPoint, que não tem relação com este projeto.
