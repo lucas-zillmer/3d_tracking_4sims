@@ -1,10 +1,18 @@
 """Encontra o rosto na imagem e calcula para onde a cabeça aponta."""
 
+import sys
 from pathlib import Path
+from types import ModuleType
 
 import cv2
-import mediapipe as mp
 import numpy as np
+
+# O MediaPipe importa o matplotlib só para desenhar gráficos, que este programa
+# não usa. Este substituto vazio deixa a abertura mais rápida e o executável menor.
+for name in ("matplotlib", "matplotlib.pyplot"):
+    sys.modules.setdefault(name, ModuleType(name))
+
+import mediapipe as mp
 from mediapipe.tasks.python import BaseOptions, vision
 
 # Pontos que quase não se mexem quando você fala, sorri ou pisca. Boca e queixo

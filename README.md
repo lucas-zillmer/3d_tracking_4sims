@@ -5,19 +5,26 @@ webcam, e move a câmera do jogo quando você vira, levanta ou inclina a cabeça
 
 Fala direto com os jogos que têm suporte a TrackIR, sem precisar do OpenTrack.
 
-## Usar
+## Abrir
 
-Precisa de Windows com Python 3.10 ou mais novo, 64 bits.
+**Com o executável, sem instalar o Python**
+
+1. Entre no GitHub e abra a execução mais recente
+   [desta lista](https://github.com/lucas-zillmer/3d_tracking_4sims/actions/workflows/executavel.yml).
+   Em Artifacts, baixe `headtracker4sims`.
+2. Extraia o zip inteiro para uma pasta e abra o `headtracker4sims.exe`.
+
+**Com o Python 3.10 ou mais novo, 64 bits**
 
 1. Extraia o zip inteiro para uma pasta, ou clone o repositório.
-2. Feche o OpenTrack, se estiver aberto. Os dois escrevem no mesmo lugar.
-3. Abra o `iniciar.bat` com dois cliques. Na primeira vez ele baixa cerca de 120 MB
+2. Abra o `iniciar.bat` com dois cliques. Na primeira vez ele baixa cerca de 120 MB
    e instala tudo numa pasta `.venv`. Depois disso, abre direto.
-4. Olhe para a tela por um segundo, até centralizar.
-5. Abra o jogo. A janela mostra "Jogo conectado" quando ele encontra o headtracker.
 
-Quem prefere o terminal pode usar `pip install -r requirements.txt` e
-`python head_tracking_pose.py`, dentro da pasta do projeto.
+## Usar
+
+1. Feche o OpenTrack, se estiver aberto. Os dois escrevem no mesmo lugar.
+2. Abra o headtracker e olhe para a tela por um segundo, até centralizar.
+3. Abra o jogo. A janela mostra "Jogo conectado" quando ele encontra o headtracker.
 
 O headtracker precisa estar aberto antes do jogo.
 
@@ -52,12 +59,13 @@ endereço dele em `udp_ip`.
 
 | Arquivo | Função |
 |---|---|
-| `iniciar.bat` | Instala o que falta e abre o programa |
+| `iniciar.bat` | Instala o que falta e abre o programa com o Python |
 | `head_tracking_pose.py` | Programa principal: câmera, janela e teclas |
 | `face.py` | Encontra o rosto e calcula a pose da cabeça |
 | `filters.py` | Suavização, ganho e perda do rosto |
 | `outputs.py` | Saída para o jogo ou para o OpenTrack |
 | `bin/NPClient64.dll` | Biblioteca que o jogo carrega para ler a pose |
+| `.github/workflows/executavel.yml` | Automação do GitHub que monta o executável |
 
 ## Créditos
 

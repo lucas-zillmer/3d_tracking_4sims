@@ -1,0 +1,73 @@
+# Monta o headtracker4sims.exe num Windows do GitHub a cada mudança no main.
+# Para baixar: aba Actions, execução mais recente, seção Artifacts.
+name: Executável
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Instalar as dependências
+        run: pip install -r requirements.txt pyinstaller
+
+      # O MediaPipe instala o OpenCV completo. O programa só usa a parte básica,
+      # que ocupa 25 MB a menos.
+      - name: Trocar pelo OpenCV básico
+        shell: bash
+        run: |
+          pip uninstall -y opencv-contrib-python
+          pip install opencv-python
+
+      - name: Montar o executável
+        run: >
+          pyinstaller --noconfirm --windowed --name headtracker4sims
+          --collect-binaries mediapipe
+          --collect-data mediapipe
+          --exclude-module matplotlib
+          --exclude-module sounddevice
+          --add-data "face_landmarker_v2_with_blendshapes.task;."
+          --add-data "config.ini;."
+          --add-binary "bin/NPClient64.dll;bin"
+          --add-data "bin/LICENSE-NPClient.txt;bin"
+          head_tracking_pose.py
+
+      # Leitor de arquivos de vídeo e compilador para placa de vídeo.
+      - name: Tirar o que o programa não usa
+        run: |
+          Remove-Item dist/headtracker4sims/_internal/cv2/opencv_videoio_ffmpeg*.dll
+          Remove-Item dist/headtracker4sims/_internal/mediapipe/tasks/c/dxcompiler.dll
+
+      # O Windows do GitHub não tem webcam, então aqui só dá para ver se o
+      # programa abre a janela, cria o config.ini e fecha.
+      - name: Conferir se abre
+        run: |
+          $app = Start-Process dist/headtracker4sims/headtracker4sims.exe -PassThru
+          for ($s = 0; $s -lt 90 -and -not $app.HasExited -and -not $app.MainWindowTitle; $s++) {
+            Start-Sleep 1
+            $app.Refresh()
+          }
+          Write-Host "Janela '$($app.MainWindowTitle)' depois de $s s"
+          if ($app.MainWindowTitle -ne "Head Tracking") { throw "O programa não abriu." }
+          $app.CloseMainWindow() | Out-Null
+          if (-not $app.WaitForExit(30000)) { throw "O programa não fechou." }
+          Remove-Item dist/headtracker4sims/config.ini
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: headtracker4sims
+          path: dist
+          if-no-files-found: error

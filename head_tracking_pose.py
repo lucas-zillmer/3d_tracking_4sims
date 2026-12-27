@@ -18,7 +18,8 @@ from outputs import GameOutput, UdpOutput
 
 # Num executável (PyInstaller), os dados ficam na pasta interna dele e o
 # config.ini fica ao lado, onde dá para editar.
-APP_DIR = Path(sys.executable if getattr(sys, "frozen", False) else __file__).resolve().parent
+FROZEN = getattr(sys, "frozen", False)
+APP_DIR = Path(sys.executable if FROZEN else __file__).resolve().parent
 DATA_DIR = Path(getattr(sys, "_MEIPASS", APP_DIR))
 CONFIG_PATH = APP_DIR / "config.ini"
 MODEL_PATH = DATA_DIR / "face_landmarker_v2_with_blendshapes.task"
@@ -168,14 +169,32 @@ def run(tracker, camera, view, output, recenter_key):
             save_camera(camera.index)
 
 
+def already_open():
+    """Duas cópias abertas disputariam a câmera e a pose enviada ao jogo."""
+    if sys.platform != "win32":
+        return False
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel32.CreateMutexW(None, False, "headtracker4sims")  # some quando o programa fecha
+    return ctypes.get_last_error() == 183  # ERROR_ALREADY_EXISTS
+
+
+def fail(message):
+    """Encerra com uma mensagem na tela: o executável não tem janela de console."""
+    if FROZEN and sys.platform == "win32":
+        ctypes.windll.user32.MessageBoxW(None, message, "Headtracker", 0x10)
+    sys.exit(message)
+
+
 def main():
+    if already_open():
+        fail("O headtracker já está aberto.")
     try:
         config = load_config()
         recenter_key = HOTKEYS[config["teclas"]["centralizar"].strip().upper()]
         camera_index = int(config["camera"]["indice"])
         output, view = create(config)
     except (KeyError, ValueError, configparser.Error) as error:
-        sys.exit(f"Erro no config.ini: {error}")
+        fail(f"Erro no config.ini: {error}")
 
     try:
         with closing(output), closing(FaceTracker(MODEL_PATH)) as tracker, closing(Camera(camera_index)) as camera:
