@@ -36,7 +36,7 @@ jobs:
             --json databaseId,headSha --jq '.[0] | "RUN=\(.databaseId)", "COMMIT=\(.headSha)"' >> "$GITHUB_ENV"
 
       - name: Baixar o executável
-        run: gh run download "$RUN" --name headtracker4sims --dir pacote
+        run: gh run download "$RUN" --name webcam-headtracker --dir pacote
 
       - name: Instalar as bibliotecas para copiar as licenças
         run: pip install --no-deps -r requirements.txt opencv-python numpy certifi
@@ -58,7 +58,7 @@ jobs:
                   ):
                       texts.append((f"{package}: {'/'.join(file.parts[1:])}", file.locate()))
 
-          with open("pacote/headtracker4sims/LICENCAS.txt", "w", encoding="utf-8") as output:
+          with open("pacote/webcam-headtracker/LICENCAS.txt", "w", encoding="utf-8") as output:
               for title, path in texts:
                   text = Path(path).read_text(encoding="utf-8", errors="replace")
                   output.write(f"{'=' * 78}\n{title}\n{'=' * 78}\n\n{text}\n\n")
@@ -66,15 +66,15 @@ jobs:
 
       - name: Publicar
         run: |
-          (cd pacote && 7z a -bso0 ../headtracker4sims.zip headtracker4sims)
+          (cd pacote && 7z a -bso0 ../webcam-headtracker.zip webcam-headtracker)
           cat > notas.md <<'FIM'
           Headtracker por webcam para simuladores de corrida com suporte a TrackIR.
 
-          **Como instalar:** baixe o `headtracker4sims.zip`, extraia tudo para uma pasta e abra o `headtracker4sims.exe`. Precisa de Windows de 64 bits e de uma webcam.
+          **Como instalar:** baixe o `webcam-headtracker.zip`, extraia tudo para uma pasta e abra o `webcam-headtracker.exe`. Precisa de Windows de 64 bits e de uma webcam.
 
           O programa não tem assinatura digital, então o Windows pode mostrar um aviso na primeira abertura.
 
           As teclas e os ajustes estão no [README](https://github.com/${{ github.repository }}#readme).
           FIM
-          gh release create "v$VERSAO" headtracker4sims.zip --target "$COMMIT" \
-            --title "Headtracker 4sims $VERSAO" --notes-file notas.md
+          gh release create "v$VERSAO" webcam-headtracker.zip --target "$COMMIT" \
+            --title "Webcam Headtracker $VERSAO" --notes-file notas.md

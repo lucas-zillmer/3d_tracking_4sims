@@ -26,7 +26,7 @@ MODEL_PATH = DATA_DIR / "face_landmarker_v2_with_blendshapes.task"
 DLL_DIR = DATA_DIR / "bin"
 
 AXES = ("yaw", "pitch", "roll", "x", "y", "z")
-WINDOW = "Head Tracking"
+WINDOW = "Webcam Headtracker"
 MAX_CAMERAS = 6
 
 # Códigos do Windows para as teclas aceitas em "centralizar".
@@ -174,6 +174,7 @@ def already_open():
     if sys.platform != "win32":
         return False
     kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    # O nome é o da versão 1.0, para que ela e as novas também não abram juntas.
     kernel32.CreateMutexW(None, False, "headtracker4sims")  # some quando o programa fecha
     return ctypes.get_last_error() == 183  # ERROR_ALREADY_EXISTS
 
@@ -181,7 +182,7 @@ def already_open():
 def fail(message):
     """Encerra com uma mensagem na tela: o executável não tem janela de console."""
     if FROZEN and sys.platform == "win32":
-        ctypes.windll.user32.MessageBoxW(None, message, "Headtracker", 0x10)
+        ctypes.windll.user32.MessageBoxW(None, message, WINDOW, 0x10)
     sys.exit(message)
 
 

@@ -9,10 +9,10 @@ Fala direto com os jogos que têm suporte a TrackIR, sem precisar do OpenTrack.
 
 **Com o executável, sem instalar o Python**
 
-1. Baixe o [headtracker4sims.zip](../../releases/latest/download/headtracker4sims.zip)
-   da versão mais recente e extraia tudo para uma pasta.
-2. Abra o `headtracker4sims.exe`. Ele não tem assinatura digital, então o Windows
-   pode mostrar um aviso na primeira vez.
+1. Baixe o zip da [versão mais recente](../../releases/latest) e extraia tudo para
+   uma pasta.
+2. Abra o programa, que é o arquivo `.exe` dessa pasta. Ele não tem assinatura
+   digital, então o Windows pode mostrar um aviso na primeira vez.
 
 **Com o Python 3.10 ou mais novo, 64 bits**
 

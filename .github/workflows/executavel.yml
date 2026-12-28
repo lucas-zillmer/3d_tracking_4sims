@@ -1,4 +1,4 @@
-# Monta o headtracker4sims.exe num Windows do GitHub a cada mudança no main.
+# Monta o webcam-headtracker.exe num Windows do GitHub a cada mudança no main.
 # Para baixar: aba Actions, execução mais recente, seção Artifacts.
 name: Executável
 
@@ -34,7 +34,7 @@ jobs:
 
       - name: Montar o executável
         run: >
-          pyinstaller --noconfirm --windowed --name headtracker4sims
+          pyinstaller --noconfirm --windowed --name webcam-headtracker
           --collect-binaries mediapipe
           --collect-data mediapipe
           --exclude-module matplotlib
@@ -48,26 +48,26 @@ jobs:
       # Leitor de arquivos de vídeo e compilador para placa de vídeo.
       - name: Tirar o que o programa não usa
         run: |
-          Remove-Item dist/headtracker4sims/_internal/cv2/opencv_videoio_ffmpeg*.dll
-          Remove-Item dist/headtracker4sims/_internal/mediapipe/tasks/c/dxcompiler.dll
+          Remove-Item dist/webcam-headtracker/_internal/cv2/opencv_videoio_ffmpeg*.dll
+          Remove-Item dist/webcam-headtracker/_internal/mediapipe/tasks/c/dxcompiler.dll
 
       # O Windows do GitHub não tem webcam, então aqui só dá para ver se o
       # programa abre a janela, cria o config.ini e fecha.
       - name: Conferir se abre
         run: |
-          $app = Start-Process dist/headtracker4sims/headtracker4sims.exe -PassThru
+          $app = Start-Process dist/webcam-headtracker/webcam-headtracker.exe -PassThru
           for ($s = 0; $s -lt 90 -and -not $app.HasExited -and -not $app.MainWindowTitle; $s++) {
             Start-Sleep 1
             $app.Refresh()
           }
           Write-Host "Janela '$($app.MainWindowTitle)' depois de $s s"
-          if ($app.MainWindowTitle -ne "Head Tracking") { throw "O programa não abriu." }
+          if ($app.MainWindowTitle -ne "Webcam Headtracker") { throw "O programa não abriu." }
           $app.CloseMainWindow() | Out-Null
           if (-not $app.WaitForExit(30000)) { throw "O programa não fechou." }
-          Remove-Item dist/headtracker4sims/config.ini
+          Remove-Item dist/webcam-headtracker/config.ini
 
       - uses: actions/upload-artifact@v7
         with:
-          name: headtracker4sims
+          name: webcam-headtracker
           path: dist
           if-no-files-found: error
