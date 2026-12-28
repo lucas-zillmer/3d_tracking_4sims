@@ -74,7 +74,7 @@ jobs:
 
           O programa não tem assinatura digital, então o Windows pode mostrar um aviso na primeira abertura.
 
-          As teclas e os ajustes estão no [README](https://github.com/lucas-zillmer/3d_tracking_4sims#readme).
+          As teclas e os ajustes estão no [README](https://github.com/${{ github.repository }}#readme).
           FIM
           gh release create "v$VERSAO" headtracker4sims.zip --target "$COMMIT" \
             --title "Headtracker 4sims $VERSAO" --notes-file notas.md

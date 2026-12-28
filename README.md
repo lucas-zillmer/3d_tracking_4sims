@@ -1,4 +1,4 @@
-# 3d_tracking_4sims
+# webcam-headtracker
 
 Headtracker para simuladores de corrida. Usa uma webcam comum, ou o celular como
 webcam, e move a câmera do jogo quando você vira, levanta ou inclina a cabeça.
@@ -9,7 +9,7 @@ Fala direto com os jogos que têm suporte a TrackIR, sem precisar do OpenTrack.
 
 **Com o executável, sem instalar o Python**
 
-1. Baixe o [headtracker4sims.zip](https://github.com/lucas-zillmer/3d_tracking_4sims/releases/latest/download/headtracker4sims.zip)
+1. Baixe o [headtracker4sims.zip](../../releases/latest/download/headtracker4sims.zip)
    da versão mais recente e extraia tudo para uma pasta.
 2. Abra o `headtracker4sims.exe`. Ele não tem assinatura digital, então o Windows
    pode mostrar um aviso na primeira vez.
