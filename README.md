@@ -9,10 +9,10 @@ Fala direto com os jogos que têm suporte a TrackIR, sem precisar do OpenTrack.
 
 **Com o executável, sem instalar o Python**
 
-1. Entre no GitHub e abra a execução mais recente
-   [desta lista](https://github.com/lucas-zillmer/3d_tracking_4sims/actions/workflows/executavel.yml).
-   Em Artifacts, baixe `headtracker4sims`.
-2. Extraia o zip inteiro para uma pasta e abra o `headtracker4sims.exe`.
+1. Baixe o [headtracker4sims.zip](https://github.com/lucas-zillmer/3d_tracking_4sims/releases/latest/download/headtracker4sims.zip)
+   da versão mais recente e extraia tudo para uma pasta.
+2. Abra o `headtracker4sims.exe`. Ele não tem assinatura digital, então o Windows
+   pode mostrar um aviso na primeira vez.
 
 **Com o Python 3.10 ou mais novo, 64 bits**
 
@@ -66,6 +66,7 @@ endereço dele em `udp_ip`.
 | `outputs.py` | Saída para o jogo ou para o OpenTrack |
 | `bin/NPClient64.dll` | Biblioteca que o jogo carrega para ler a pose |
 | `.github/workflows/executavel.yml` | Automação do GitHub que monta o executável |
+| `.github/workflows/publicar.yml` | Automação do GitHub que publica uma versão em Releases |
 
 ## Créditos
 
