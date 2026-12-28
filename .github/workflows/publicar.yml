@@ -1,0 +1,80 @@
+# Publica na página de Releases o executável mais recente do main.
+# Para usar: aba Actions, "Publicar versão", Run workflow e o número da versão.
+name: Publicar versão
+
+on:
+  workflow_dispatch:
+    inputs:
+      versao:
+        description: Número da versão, como 1.1
+        required: true
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publicar:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSAO: ${{ inputs.versao }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      # Publica o mesmo arquivo que ficou em Artifacts, sem montar outro.
+      - name: Achar o executável mais recente
+        run: |
+          gh run list --workflow executavel.yml --branch main --status success --limit 1 \
+            --json databaseId,headSha --jq '.[0] | "RUN=\(.databaseId)", "COMMIT=\(.headSha)"' >> "$GITHUB_ENV"
+
+      - name: Baixar o executável
+        run: gh run download "$RUN" --name headtracker4sims --dir pacote
+
+      - name: Instalar as bibliotecas para copiar as licenças
+        run: pip install --no-deps -r requirements.txt opencv-python numpy certifi
+
+      # Elas pedem que o texto da licença acompanhe cada cópia distribuída.
+      - name: Juntar as licenças em um arquivo
+        shell: python
+        run: |
+          import sys
+          from importlib.metadata import files
+          from pathlib import Path
+
+          texts = [("Python", Path(sys.base_prefix, "LICENSE.txt")),
+                   ("NPClient64.dll", Path("bin/LICENSE-NPClient.txt"))]
+          for package in ("mediapipe", "opencv-python", "numpy", "certifi"):
+              for file in files(package):
+                  if ".dist-info" in file.parts[0] and any(
+                      word in file.name.upper() for word in ("LICENSE", "NOTICE", "COPYING")
+                  ):
+                      texts.append((f"{package}: {'/'.join(file.parts[1:])}", file.locate()))
+
+          with open("pacote/headtracker4sims/LICENCAS.txt", "w", encoding="utf-8") as output:
+              for title, path in texts:
+                  text = Path(path).read_text(encoding="utf-8", errors="replace")
+                  output.write(f"{'=' * 78}\n{title}\n{'=' * 78}\n\n{text}\n\n")
+                  print(title)
+
+      - name: Publicar
+        run: |
+          (cd pacote && 7z a -bso0 ../headtracker4sims.zip headtracker4sims)
+          cat > notas.md <<'FIM'
+          Headtracker por webcam para simuladores de corrida com suporte a TrackIR.
+
+          **Como instalar:** baixe o `headtracker4sims.zip`, extraia tudo para uma pasta e abra o `headtracker4sims.exe`. Precisa de Windows de 64 bits e de uma webcam.
+
+          O programa não tem assinatura digital, então o Windows pode mostrar um aviso na primeira abertura.
+
+          As teclas e os ajustes estão no [README](https://github.com/lucas-zillmer/3d_tracking_4sims#readme).
+          FIM
+          gh release create "v$VERSAO" headtracker4sims.zip --target "$COMMIT" \
+            --title "Headtracker 4sims $VERSAO" --notes-file notas.md
